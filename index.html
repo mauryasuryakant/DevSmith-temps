@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevSmith — Visual Theme Editor & Generator for shadcn/ui</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --site-bg: #ffffff;
+      --site-fg: #09090b;
+      --site-muted: #f4f4f5;
+      --site-border: #e4e4e7;
+    }
+    html.dark {
+      --site-bg: #09090b;
+      --site-fg: #fafafa;
+      --site-muted: #18181b;
+      --site-border: #27272a;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--site-bg);
+      color: var(--site-fg);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 0.75rem;
+      width: max-content;
+      animation: marquee 38s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+    /* Preview scope variables */
+    #preview-canvas, #hero-mini-preview {
+      --pv-bg: #ffffff;
+      --pv-fg: #09090b;
+      --pv-card: #ffffff;
+      --pv-card-fg: #09090b;
+      --pv-primary: #18181b;
+      --pv-primary-fg: #fafafa;
+      --pv-secondary: #f4f4f5;
+      --pv-secondary-fg: #18181b;
+      --pv-muted: #f4f4f5;
+      --pv-muted-fg: #71717a;
+      --pv-accent: #f4f4f5;
+      --pv-accent-fg: #18181b;
+      --pv-destructive: #ef4444;
+      --pv-destructive-fg: #fafafa;
+      --pv-border: #e4e4e7;
+      --pv-ring: #18181b;
+      --pv-radius: 0.5rem;
+      --pv-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+      --pv-font: 'Inter', sans-serif;
+      --pv-mono: 'JetBrains Mono', monospace;
+    }
+    .pv-surface {
+      background-color: var(--pv-bg);
+      color: var(--pv-fg);
+      font-family: var(--pv-font);
+    }
+    .pv-card {
+      background-color: var(--pv-card);
+      color: var(--pv-card-fg);
+      border: 1px solid var(--pv-border);
+      border-radius: var(--pv-radius);
+      box-shadow: var(--pv-shadow);
+    }
+    .pv-btn-primary {
+      background-color: var(--pv-primary);
+      color: var(--pv-primary-fg);
+      border-radius: calc(var(--pv-radius) * 0.75);
+      box-shadow: var(--pv-shadow);
+    }
+    .pv-btn-secondary {
+      background-color: var(--pv-secondary);
+      color: var(--pv-secondary-fg);
+      border-radius: calc(var(--pv-radius) * 0.75);
+    }
+    .pv-btn-outline {
+      background-color: transparent;
+      color: var(--pv-fg);
+      border: 1px solid var(--pv-border);
+      border-radius: calc(var(--pv-radius) * 0.75);
+    }
+    .pv-btn-destructive {
+      background-color: var(--pv-destructive);
+      color: var(--pv-destructive-fg);
+      border-radius: calc(var(--pv-radius) * 0.75);
+    }
+    .pv-input {
+      background-color: var(--pv-bg);
+      color: var(--pv-fg);
+      border: 1px solid var(--pv-border);
+      border-radius: calc(var(--pv-radius) * 0.75);
+    }
+    .pv-input:focus {
+      outline: 2px solid var(--pv-ring);
+      outline-offset: 1px;
+    }
+    .pv-muted-box {
+      background-color: var(--pv-muted);
+      color: var(--pv-muted-fg);
+      border-radius: calc(var(--pv-radius) * 0.75);
+    }
+    .pv-badge {
+      background-color: var(--pv-accent);
+      color: var(--pv-accent-fg);
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/20 selection:text-indigo-600 dark:selection:text-indigo-300">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 w-full border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6">
+        <button id="brand-home-btn" class="flex items-center gap-2.5 font-bold text-lg tracking-tight hover:opacity-90 transition">
+          <span class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </span>
+          <span>DevSmith</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">v4 Ready</span>
+        </button>
+
+        <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+          <button data-nav="home" class="nav-tab px-3 py-1.5 rounded-md hover:text-zinc-950 dark:hover:text-white transition">Overview</button>
+          <button data-nav="editor" class="nav-tab px-3 py-1.5 rounded-md hover:text-zinc-950 dark:hover:text-white transition">Theme Studio</button>
+          <button data-scroll="presets-section" class="px-3 py-1.5 rounded-md hover:text-zinc-950 dark:hover:text-white transition">Presets</button>
+          <button data-scroll="features-section" class="px-3 py-1.5 rounded-md hover:text-zinc-950 dark:hover:text-white transition">Features</button>
+          <button data-scroll="faq-section" class="px-3 py-1.5 rounded-md hover:text-zinc-950 dark:hover:text-white transition">FAQ</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="site-theme-toggle" title="Toggle site dark mode" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-300 transition">
+          <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="sun" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+        <button id="nav-export-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>Export CSS</span>
+        </button>
+        <button id="nav-open-editor-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 transition shadow-sm">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span id="nav-editor-label">Open Studio</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: LANDING / OVERVIEW ==================== -->
+    <div id="view-home" class="block">
+      <!-- Hero Section -->
+      <section class="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
+        <div class="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:20px_20px] opacity-60 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-16 lg:pt-20 lg:pb-24 relative">
+          <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <!-- Left Hero Copy -->
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Visual Theme Editor for shadcn/ui &amp; Tailwind CSS v4
+              </div>
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08]">
+                Design Your Perfect <span class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">shadcn/ui</span> Theme
+              </h1>
+              <p class="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 max-w-xl leading-relaxed">
+                Customize colors, typography, border radius, and shadows with a real-time interactive preview. Export production-ready OKLCH &amp; HSL variables in seconds—no signup required.
+              </p>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button id="hero-start-btn" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold text-sm hover:opacity-90 transition shadow-md">
+                  <span>Start Customizing</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+                <button data-scroll="presets-section" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900 transition">
+                  <i data-lucide="palette" class="w-4 h-4"></i>
+                  <span>Browse Presets</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+                <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Real-time Preview</span>
+                <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Tailwind v4 &amp; v3</span>
+                <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> WCAG Contrast Check</span>
+              </div>
+            </div>
+
+            <!-- Right Hero Interactive Mini Workbench -->
+            <div class="lg:col-span-6">
+              <div class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 shadow-2xl overflow-hidden">
+                <!-- Window Chrome -->
+                <div class="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 bg-zinc-50/80 dark:bg-zinc-900">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-full bg-rose-400/80"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+                    <span class="ml-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">devsmith.theme.css</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button id="hero-mini-mode-btn" class="px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                      Switch Dark/Light
+                    </button>
+                  </div>
+                </div>
+                <!-- Quick Preset Chips -->
+                <div class="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-2 overflow-x-auto no-scrollbar" id="hero-preset-chips">
+                  <!-- Populated by JS -->
+                </div>
+                <!-- Mini Live Preview -->
+                <div id="hero-mini-preview" class="pv-surface p-5 space-y-4 transition-all duration-200">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <span class="pv-badge inline-block px-2.5 py-0.5 text-[11px] font-semibold mb-1.5">Live Preview</span>
+                      <h3 class="text-base font-bold tracking-tight">Revenue &amp; Deployments</h3>
+                    </div>
+                    <button id="hero-open-in-studio" class="pv-btn-primary px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition">
+                      Edit in Studio
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="pv-card p-3.5">
+                      <p class="text-xs opacity-70">Monthly Active</p>
+                      <p class="text-xl font-bold mt-1">24,892</p>
+                      <p class="text-[11px] mt-1 font-medium opacity-80">+14.2% from last month</p>
+                    </div>
+                    <div class="pv-card p-3.5">
+                      <p class="text-xs opacity-70">Theme Exports</p>
+                      <p class="text-xl font-bold mt-1">9,410</p>
+                      <p class="text-[11px] mt-1 font-medium opacity-80">Tailwind v4 OKLCH</p>
+                    </div>
+                  </div>
+                  <div class="pv-card p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs" style="background: var(--pv-primary); color: var(--pv-primary-fg);">DS</div>
+                      <div>
+                        <p class="text-xs font-semibold">Production Token Set</p>
+                        <p class="text-[11px] opacity-70" id="hero-active-preset-label">Modern Minimal</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button class="pv-btn-secondary px-2.5 py-1 text-xs font-medium">Cancel</button>
+                      <button class="pv-btn-primary px-2.5 py-1 text-xs font-medium">Deploy</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scrolling Preset Marquee -->
+      <section class="py-5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/30 overflow-hidden">
+        <div class="marquee-track" id="preset-marquee">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Presets Gallery Section -->
+      <section id="presets-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Curated Theme Presets</h2>
+            <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-1">Start from a hand-crafted palette and customize every token in DevSmith Studio.</p>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+            <input id="preset-search-input" type="text" placeholder="Filter presets..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div id="presets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Powerful Tools Section -->
+      <section id="features-section" class="border-y border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Powerful Tools for Total Control</h2>
+            <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-2">Everything you need to customize your shadcn/ui components and make your product stand out.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+                <i data-lucide="pipette" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-semibold text-base mb-1.5">Color Token Control</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">Customize background, foreground, primary, secondary, muted, accent, and border tokens with instant feedback.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4">
+                <i data-lucide="type" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-semibold text-base mb-1.5">Typography Settings</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">Pair sans-serif and monospace fonts across headings, body copy, and code snippets in real time.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+                <i data-lucide="file-code-2" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-semibold text-base mb-1.5">Tailwind v4 &amp; v3 Export</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">Switch effortlessly between Tailwind v4 OKLCH variables, Tailwind v3 HSL tokens, or raw HEX CSS.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
+                <i data-lucide="sliders" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-semibold text-base mb-1.5">Radius &amp; Shadow Tuning</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">Dial in exact corner roundness from sharp neo-brutalism to soft pill surfaces and elevation presets.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-semibold text-base mb-1.5">WCAG Contrast Checker</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">Built-in accessibility auditing computes live contrast ratios with AA and AAA compliance badges.</p>
+            </div>
+            <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-4">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-semibold text-base mb-1.5">Prompt Theme Generator</h3>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">Describe a mood or style like "cyberpunk", "forest", or "ocean" to synthesize a cohesive light &amp; dark palette.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Three Steps Section -->
+      <section class="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Three Steps to Perfection</h2>
+          <p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 mt-2">From blank slate to production-ready design tokens in under a minute.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+            <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">01</span>
+            <h3 class="text-lg font-bold mt-2 mb-1.5">Select a Preset</h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">Start with one of 16 curated light &amp; dark themes or generate a fresh palette from a keyword.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+            <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">02</span>
+            <h3 class="text-lg font-bold mt-2 mb-1.5">Customize Visually</h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">Fine-tune colors, fonts, radius, and shadows while inspecting live dashboard and form components.</p>
+          </div>
+          <div class="p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+            <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">03</span>
+            <h3 class="text-lg font-bold mt-2 mb-1.5">Export Code</h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">Copy Tailwind v4 OKLCH or v3 HSL CSS variables directly into your project's global stylesheet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Section -->
+      <section id="faq-section" class="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/20">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div class="text-center mb-10">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Frequently Asked Questions</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-1.5">Everything you need to know about DevSmith.</p>
+          </div>
+          <div class="space-y-3" id="faq-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: INTERACTIVE THEME STUDIO ==================== -->
+    <div id="view-editor" class="hidden">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-5">
+        <!-- Studio Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-zinc-200 dark:border-zinc-800">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="studio-preset-select" class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <!-- Populated by JS -->
+            </select>
+            <div class="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-900">
+              <button id="edit-mode-light" class="px-3 py-1 text-xs font-semibold rounded-md transition">Light</button>
+              <button id="edit-mode-dark" class="px-3 py-1 text-xs font-semibold rounded-md transition">Dark</button>
+            </div>
+            <button id="studio-randomize-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+              <span>Randomize</span>
+            </button>
+            <button id="studio-reset-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="studio-export-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 transition shadow-sm">
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+              <span>Get Theme Code</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Studio Split Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Controls Panel -->
+          <aside class="lg:col-span-4 xl:col-span-3 space-y-5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 lg:max-h-[calc(100vh-12rem)] lg:overflow-y-auto">
+            <!-- Prompt Theme Generator -->
+            <div class="space-y-2 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+              <label class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-500"></i>
+                Prompt Theme Generator
+              </label>
+              <div class="flex gap-1.5">
+                <input id="ai-prompt-input" type="text" placeholder="e.g. ocean, forest, sunset, neon" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                <button id="ai-generate-btn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 transition shrink-0">
+                  Generate
+                </button>
+              </div>
+            </div>
+
+            <!-- Color Tokens -->
+            <div class="space-y-3 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Color Tokens</span>
+                <span id="editing-mode-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900">light</span>
+              </div>
+              <div id="color-controls-list" class="grid grid-cols-1 gap-2.5">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Typography & Radius -->
+            <div class="space-y-3.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">Typography &amp; Shape</span>
+              <div>
+                <label class="text-xs font-medium block mb-1">Sans Font</label>
+                <select id="font-sans-select" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                  <option value="'Inter', sans-serif">Inter</option>
+                  <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                  <option value="'DM Sans', sans-serif">DM Sans</option>
+                  <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                  <option value="system-ui, sans-serif">System UI</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium mb-1">
+                  <span>Border Radius</span>
+                  <span id="radius-value-label" class="font-mono text-zinc-500">0.5rem</span>
+                </div>
+                <input id="radius-slider" type="range" min="0" max="1.25" step="0.0625" value="0.5" class="w-full cursor-pointer" />
+              </div>
+              <div>
+                <label class="text-xs font-medium block mb-1">Shadow Style</label>
+                <select id="shadow-select" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                  <option value="none">Flat (None)</option>
+                  <option value="subtle" selected>Subtle</option>
+                  <option value="medium">Elevated</option>
+                  <option value="brutal">Neo-Brutal</option>
+                </select>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Preview Workbench -->
+          <section class="lg:col-span-8 xl:col-span-9 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden shadow-sm">
+            <!-- Preview Sub-Tabs -->
+            <div class="px-4 py-2.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <button data-pvtab="dashboard" class="pv-subtab px-3 py-1.5 text-xs font-semibold rounded-md transition">Dashboard</button>
+                <button data-pvtab="components" class="pv-subtab px-3 py-1.5 text-xs font-semibold rounded-md transition">Cards &amp; Forms</button>
+                <button data-pvtab="palette" class="pv-subtab px-3 py-1.5 text-xs font-semibold rounded-md transition">Palette &amp; Type</button>
+                <button data-pvtab="contrast" class="pv-subtab px-3 py-1.5 text-xs font-semibold rounded-md transition">Contrast Audit</button>
+              </div>
+              <span class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 hidden sm:inline">Live Component Canvas</span>
+            </div>
+
+            <!-- Live Preview Canvas -->
+            <div id="preview-canvas" class="pv-surface p-5 sm:p-7 min-h-[580px] transition-colors duration-200">
+              <!-- Tab 1: Dashboard -->
+              <div id="pv-panel-dashboard" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h2 class="text-xl font-bold tracking-tight">Analytics Overview</h2>
+                    <p class="text-xs opacity-70 mt-0.5">Real-time metrics styled with your active DevSmith tokens.</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="text" placeholder="Search deployments..." class="pv-input px-3 py-1.5 text-xs w-44" />
+                    <button class="pv-btn-primary px-3.5 py-1.5 text-xs font-semibold">New Project</button>
+                  </div>
+                </div>
+
+                <!-- KPI Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <div class="pv-card p-4">
+                    <div class="flex items-center justify-between text-xs opacity-75">
+                      <span>Total Revenue</span>
+                      <i data-lucide="dollar-sign" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">$48,290</p>
+                    <p class="text-[11px] opacity-70 mt-1">+20.1% from last month</p>
+                  </div>
+                  <div class="pv-card p-4">
+                    <div class="flex items-center justify-between text-xs opacity-75">
+                      <span>Subscriptions</span>
+                      <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">+2,350</p>
+                    <p class="text-[11px] opacity-70 mt-1">+180.1% from last month</p>
+                  </div>
+                  <div class="pv-card p-4">
+                    <div class="flex items-center justify-between text-xs opacity-75">
+                      <span>Active Sessions</span>
+                      <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">1,294</p>
+                    <p class="text-[11px] opacity-70 mt-1">+19% since last hour</p>
+                  </div>
+                  <div class="pv-card p-4">
+                    <div class="flex items-center justify-between text-xs opacity-75">
+                      <span>Error Rate</span>
+                      <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <p class="text-2xl font-bold mt-2">0.12%</p>
+                    <p class="text-[11px] opacity-70 mt-1">-0.4% from yesterday</p>
+                  </div>
+                </div>
+
+                <!-- Chart + Recent Activity -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+                  <div class="xl:col-span-7 pv-card p-5">
+                    <div class="flex items-center justify-between mb-4">
+                      <div>
+                        <h3 class="text-sm font-semibold">Weekly Theme Exports</h3>
+                        <p class="text-xs opacity-70">OKLCH vs HSL downloads</p>
+                      </div>
+                      <span class="pv-badge px-2.5 py-0.5 text-[11px] font-medium">Last 7 Days</span>
+                    </div>
+                    <div class="h-44 flex items-end gap-2.5 pt-4">
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 55%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Mon</span>
+                      </div>
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 75%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Tue</span>
+                      </div>
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 48%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Wed</span>
+                      </div>
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 92%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Thu</span>
+                      </div>
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 68%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Fri</span>
+                      </div>
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 84%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Sat</span>
+                      </div>
+                      <div class="flex-1 flex flex-col items-center gap-1.5">
+                        <div class="w-full rounded-t-md transition-all" style="height: 98%; background: var(--pv-primary);"></div>
+                        <span class="text-[10px] opacity-70">Sun</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="xl:col-span-5 pv-card p-5 space-y-4">
+                    <div>
+                      <h3 class="text-sm font-semibold">Recent Team Activity</h3>
+                      <p class="text-xs opacity-70">Updated token presets</p>
+                    </div>
+                    <div class="space-y-3 text-xs">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px]" style="background: var(--pv-secondary); color: var(--pv-secondary-fg);">SC</span>
+                          <div>
+                            <p class="font-medium">Shivam Chaurasiya</p>
+                            <p class="opacity-65 text-[11px]">Published Amethyst Haze</p>
+                          </div>
+                        </div>
+                        <span class="pv-badge px-2 py-0.5 text-[10px] font-medium">2m ago</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px]" style="background: var(--pv-secondary); color: var(--pv-secondary-fg);">SM</span>
+                          <div>
+                            <p class="font-medium">Suryakant Maurya</p>
+                            <p class="opacity-65 text-[11px]">Updated OKLCH Exporter</p>
+                          </div>
+                        </div>
+                        <span class="pv-badge px-2 py-0.5 text-[10px] font-medium">14m ago</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px]" style="background: var(--pv-secondary); color: var(--pv-secondary-fg);">PP</span>
+                          <div>
+                            <p class="font-medium">Prem Patel</p>
+                            <p class="opacity-65 text-[11px]">Added Contrast Audit</p>
+                          </div>
+                        </div>
+                        <span class="pv-badge px-2 py-0.5 text-[10px] font-medium">1h ago</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px]" style="background: var(--pv-secondary); color: var(--pv-secondary-fg);">JP</span>
+                          <div>
+                            <p class="font-medium">Joy Patel</p>
+                            <p class="opacity-65 text-[11px]">Refined Card Shadows</p>
+                          </div>
+                        </div>
+                        <span class="pv-badge px-2 py-0.5 text-[10px] font-medium">3h ago</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: Cards & Forms -->
+              <div id="pv-panel-components" class="hidden space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <!-- Create Account Card -->
+                  <div class="pv-card p-5 space-y-4">
+                    <div>
+                      <h3 class="text-base font-bold">Create an Account</h3>
+                      <p class="text-xs opacity-70">Enter your email below to preview form controls.</p>
+                    </div>
+                    <div class="space-y-3">
+                      <div>
+                        <label class="text-xs font-medium block mb-1">Email</label>
+                        <input type="email" value="hello@devsmith.dev" class="pv-input w-full px-3 py-2 text-xs" />
+                      </div>
+                      <div>
+                        <label class="text-xs font-medium block mb-1">Role</label>
+                        <input type="text" value="Design Engineer" class="pv-input w-full px-3 py-2 text-xs" />
+                      </div>
+                      <div class="flex flex-wrap gap-2 pt-1">
+                        <button class="pv-btn-primary px-4 py-2 text-xs font-semibold">Create Account</button>
+                        <button class="pv-btn-secondary px-4 py-2 text-xs font-semibold">Secondary</button>
+                        <button class="pv-btn-outline px-4 py-2 text-xs font-semibold">Outline</button>
+                        <button class="pv-btn-destructive px-4 py-2 text-xs font-semibold">Destructive</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Notifications & Status Card -->
+                  <div class="pv-card p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <h3 class="text-base font-bold">Notification Preferences</h3>
+                        <p class="text-xs opacity-70">Interactive toggle &amp; status states.</p>
+                      </div>
+                      <span class="pv-badge px-2.5 py-0.5 text-[11px] font-semibold">Active</span>
+                    </div>
+                    <div class="pv-muted-box p-3 flex items-center justify-between">
+                      <div>
+                        <p class="text-xs font-semibold" style="color: var(--pv-fg);">Strict Accessibility Mode</p>
+                        <p class="text-[11px] opacity-75">Warn when contrast drops below 4.5:1</p>
+                      </div>
+                      <button id="demo-switch-btn" role="switch" aria-checked="true" class="w-10 h-5 rounded-full p-0.5 transition-colors flex items-center justify-end" style="background: var(--pv-primary);">
+                        <span class="w-4 h-4 rounded-full block" style="background: var(--pv-primary-fg);"></span>
+                      </button>
+                    </div>
+                    <div class="p-3 rounded-lg border text-xs flex items-center justify-between" style="border-color: var(--pv-destructive); color: var(--pv-destructive);">
+                      <span class="font-medium">Danger Zone: Reset all custom token overrides</span>
+                      <button id="demo-toast-btn" class="pv-btn-destructive px-2.5 py-1 text-[11px] font-semibold">Test Toast</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: Palette & Type -->
+              <div id="pv-panel-palette" class="hidden space-y-6">
+                <div>
+                  <h3 class="text-base font-bold mb-3">Active Token Swatches</h3>
+                  <div id="pv-swatch-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+                <div class="pv-card p-5 space-y-2">
+                  <p class="text-xs font-mono opacity-65">Typography Scale</p>
+                  <h1 class="text-3xl font-extrabold tracking-tight">The quick brown fox jumps over the lazy dog</h1>
+                  <p class="text-sm opacity-80 leading-relaxed">DevSmith tokens map cleanly to Tailwind CSS v4 @theme inline variables and shadcn/ui component primitives.</p>
+                  <code class="inline-block text-xs px-2 py-1 rounded pv-muted-box" style="font-family: var(--pv-mono);">--radius: <span id="pv-type-radius">0.5rem</span>;</code>
+                </div>
+              </div>
+
+              <!-- Tab 4: Contrast Audit -->
+              <div id="pv-panel-contrast" class="hidden space-y-4">
+                <div>
+                  <h3 class="text-base font-bold">WCAG 2.1 Contrast Audit</h3>
+                  <p class="text-xs opacity-70">Live luminance ratio checks across foreground and background pairs.</p>
+                </div>
+                <div id="contrast-audit-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-zinc-200 dark:border-zinc-800">
+        <div class="space-y-2 max-w-md">
+          <div class="flex items-center gap-2 font-bold text-base">
+            <span class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </span>
+            <span>DevSmith</span>
+          </div>
+          <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            A visual theme editor and CSS token generator for shadcn/ui &amp; Tailwind CSS. Craft accessible, distinctive interfaces in seconds.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-6 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          <button data-nav="home" class="hover:text-zinc-950 dark:hover:text-white transition">Overview</button>
+          <button data-nav="editor" class="hover:text-zinc-950 dark:hover:text-white transition">Theme Studio</button>
+          <button data-scroll="presets-section" class="hover:text-zinc-950 dark:hover:text-white transition">Presets</button>
+          <button data-scroll="features-section" class="hover:text-zinc-950 dark:hover:text-white transition">Features</button>
+          <button data-scroll="faq-section" class="hover:text-zinc-950 dark:hover:text-white transition">FAQ</button>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+        <p>© 2026 DevSmith. All rights reserved.</p>
+        <p class="font-medium text-zinc-700 dark:text-zinc-300">
+          Created by <span class="font-semibold">Shivam Chaurasiya</span>, <span class="font-semibold">Suryakant Maurya</span>, <span class="font-semibold">Prem Patel</span>, <span class="font-semibold">Joy Patel</span>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== EXPORT MODAL ==================== -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Export DevSmith Theme Code</h3>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">Copy or download your CSS variables for Tailwind CSS.</p>
+        </div>
+        <button id="close-export-modal" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 p-0.5 bg-zinc-100 dark:bg-zinc-900">
+            <button data-fmt="v4" class="export-fmt-btn px-3 py-1 text-xs font-semibold rounded-md">Tailwind v4 (OKLCH)</button>
+            <button data-fmt="v3" class="export-fmt-btn px-3 py-1 text-xs font-semibold rounded-md">Tailwind v3 (HSL)</button>
+            <button data-fmt="hex" class="export-fmt-btn px-3 py-1 text-xs font-semibold rounded-md">CSS (HEX)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="download-css-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download .css</span>
+            </button>
+            <button id="copy-css-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Code</span>
+            </button>
+          </div>
+        </div>
+        <pre id="export-code-pre" class="p-4 rounded-xl bg-zinc-950 text-zinc-100 text-xs font-mono overflow-x-auto max-h-80 leading-relaxed border border-zinc-800"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold shadow-xl">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+    <span id="toast-msg">Copied to clipboard</span>
+  </div>
+
+  <script>
+    // ==================== PRESET LIBRARY ====================
+    const PRESETS = {
+      'modern-minimal': {
+        name: 'Modern Minimal',
+        radius: 0.5,
+        shadow: 'subtle',
+        font: "'Inter', sans-serif",
+        light: { background: '#ffffff', foreground: '#09090b', card: '#ffffff', 'card-foreground': '#09090b', primary: '#18181b', 'primary-foreground': '#fafafa', secondary: '#f4f4f5', 'secondary-foreground': '#18181b', muted: '#f4f4f5', 'muted-foreground': '#71717a', accent: '#f4f4f5', 'accent-foreground': '#18181b', destructive: '#ef4444', 'destructive-foreground': '#fafafa', border: '#e4e4e7', ring: '#18181b' },
+        dark: { background: '#09090b', foreground: '#fafafa', card: '#09090b', 'card-foreground': '#fafafa', primary: '#fafafa', 'primary-foreground': '#18181b', secondary: '#27272a', 'secondary-foreground': '#fafafa', muted: '#27272a', 'muted-foreground': '#a1a1aa', accent: '#27272a', 'accent-foreground': '#fafafa', destructive: '#7f1d1d', 'destructive-foreground': '#fafafa', border: '#27272a', ring: '#d4d4d8' }
+      },
+      'amethyst-haze': {
+        name: 'Amethyst Haze',
+        radius: 0.75,
+        shadow: 'medium',
+        font: "'Plus Jakarta Sans', sans-serif",
+        light: { background: '#faf7ff', foreground: '#231942', card: '#ffffff', 'card-foreground': '#231942', primary: '#7c3aed', 'primary-foreground': '#ffffff', secondary: '#ede9fe', 'secondary-foreground': '#4c1d95', muted: '#f3e8ff', 'muted-foreground': '#6b5b95', accent: '#ddd6fe', 'accent-foreground': '#4c1d95', destructive: '#e11d48', 'destructive-foreground': '#ffffff', border: '#e9d5ff', ring: '#7c3aed' },
+        dark: { background: '#130d24', foreground: '#f5f3ff', card: '#1c1433', 'card-foreground': '#f5f3ff', primary: '#a78bfa', 'primary-foreground': '#130d24', secondary: '#2e224d', 'secondary-foreground': '#ede9fe', muted: '#251b40', 'muted-foreground': '#c4b5fd', accent: '#3b2c63', 'accent-foreground': '#f5f3ff', destructive: '#be123c', 'destructive-foreground': '#ffffff', border: '#312554', ring: '#a78bfa' }
+      },
+      'catppuccin': {
+        name: 'Catppuccin',
+        radius: 0.625,
+        shadow: 'subtle',
+        font: "'Inter', sans-serif",
+        light: { background: '#eff1f5', foreground: '#4c4f69', card: '#e6e9ef', 'card-foreground': '#4c4f69', primary: '#8839ef', 'primary-foreground': '#ffffff', secondary: '#ccd0da', 'secondary-foreground': '#4c4f69', muted: '#dce0e8', 'muted-foreground': '#6c6f85', accent: '#ea76cb', 'accent-foreground': '#ffffff', destructive: '#d20f39', 'destructive-foreground': '#ffffff', border: '#bcc0cc', ring: '#8839ef' },
+        dark: { background: '#1e1e2e', foreground: '#cdd6f4', card: '#181825', 'card-foreground': '#cdd6f4', primary: '#cba6f7', 'primary-foreground': '#11111b', secondary: '#313244', 'secondary-foreground': '#cdd6f4', muted: '#313244', 'muted-foreground': '#a6adc8', accent: '#f5c2e7', 'accent-foreground': '#11111b', destructive: '#f38ba8', 'destructive-foreground': '#11111b', border: '#45475a', ring: '#cba6f7' }
+      },
+      'supabase': {
+        name: 'Supabase',
+        radius: 0.5,
+        shadow: 'subtle',
+        font: "'Inter', sans-serif",
+        light: { background: '#fcfcfc', foreground: '#171717', card: '#ffffff', 'card-foreground': '#171717', primary: '#10b981', 'primary-foreground': '#ffffff', secondary: '#ecfdf5', 'secondary-foreground': '#065f46', muted: '#f4f4f5', 'muted-foreground': '#71717a', accent: '#d1fae5', 'accent-foreground': '#065f46', destructive: '#ef4444', 'destructive-foreground': '#ffffff', border: '#e4e4e7', ring: '#10b981' },
+        dark: { background: '#121212', foreground: '#ededed', card: '#1c1c1c', 'card-foreground': '#ededed', primary: '#3ecf8e', 'primary-foreground': '#0b1f17', secondary: '#242424', 'secondary-foreground': '#ededed', muted: '#262626', 'muted-foreground': '#a1a1aa', accent: '#1a382c', 'accent-foreground': '#3ecf8e', destructive: '#dc2626', 'destructive-foreground': '#ffffff', border: '#2e2e2e', ring: '#3ecf8e' }
+      },
+      'cyberpunk': {
+        name: 'Cyberpunk',
+        radius: 0.25,
+        shadow: 'brutal',
+        font: "'Space Grotesk', sans-serif",
+        light: { background: '#fffbeb', foreground: '#18181b', card: '#fef3c7', 'card-foreground': '#18181b', primary: '#ec4899', 'primary-foreground': '#ffffff', secondary: '#22d3ee', 'secondary-foreground': '#09090b', muted: '#fde68a', 'muted-foreground': '#52525b', accent: '#a855f7', 'accent-foreground': '#ffffff', destructive: '#dc2626', 'destructive-foreground': '#ffffff', border: '#18181b', ring: '#ec4899' },
+        dark: { background: '#090514', foreground: '#f0abfc', card: '#130b29', 'card-foreground': '#fdf4ff', primary: '#ff007f', 'primary-foreground': '#ffffff', secondary: '#00f5d4', 'secondary-foreground': '#090514', muted: '#1f153d', 'muted-foreground': '#c084fc', accent: '#facc15', 'accent-foreground': '#090514', destructive: '#ff2a5f', 'destructive-foreground': '#ffffff', border: '#ff007f', ring: '#00f5d4' }
+      },
+      'neo-brutalism': {
+        name: 'Neo Brutalism',
+        radius: 0,
+        shadow: 'brutal',
+        font: "'Space Grotesk', sans-serif",
+        light: { background: '#fffdf5', foreground: '#000000', card: '#ffffff', 'card-foreground': '#000000', primary: '#ff5c00', 'primary-foreground': '#000000', secondary: '#ffde00', 'secondary-foreground': '#000000', muted: '#f3f1e7', 'muted-foreground': '#3f3f46', accent: '#60a5fa', 'accent-foreground': '#000000', destructive: '#ef4444', 'destructive-foreground': '#ffffff', border: '#000000', ring: '#000000' },
+        dark: { background: '#141414', foreground: '#ffffff', card: '#1f1f1f', 'card-foreground': '#ffffff', primary: '#ff6b1a', 'primary-foreground': '#000000', secondary: '#ffe135', 'secondary-foreground': '#000000', muted: '#2a2a2a', 'muted-foreground': '#d4d4d8', accent: '#60a5fa', 'accent-foreground': '#000000', destructive: '#f87171', 'destructive-foreground': '#000000', border: '#ffffff', ring: '#ffe135' }
+      },
+      'vercel': {
+        name: 'Vercel',
+        radius: 0.375,
+        shadow: 'none',
+        font: "'Inter', sans-serif",
+        light: { background: '#ffffff', foreground: '#000000', card: '#fafafa', 'card-foreground': '#000000', primary: '#000000', 'primary-foreground': '#ffffff', secondary: '#f4f4f5', 'secondary-foreground': '#000000', muted: '#f4f4f5', 'muted-foreground': '#666666', accent: '#eaeaea', 'accent-foreground': '#000000', destructive: '#e00000', 'destructive-foreground': '#ffffff', border: '#eaeaea', ring: '#000000' },
+        dark: { background: '#000000', foreground: '#ffffff', card: '#0a0a0a', 'card-foreground': '#ffffff', primary: '#ffffff', 'primary-foreground': '#000000', secondary: '#111111', 'secondary-foreground': '#ffffff', muted: '#171717', 'muted-foreground': '#888888', accent: '#1f1f1f', 'accent-foreground': '#ffffff', destructive: '#ff4d4d', 'destructive-foreground': '#000000', border: '#262626', ring: '#ffffff' }
+      },
+      'ocean-breeze': {
+        name: 'Ocean Breeze',
+        radius: 0.75,
+        shadow: 'subtle',
+        font: "'DM Sans', sans-serif",
+        light: { background: '#f0f9ff', foreground: '#0c4a6e', card: '#ffffff', 'card-foreground': '#0c4a6e', primary: '#0284c7', 'primary-foreground': '#ffffff', secondary: '#e0f2fe', 'secondary-foreground': '#075985', muted: '#e0f2fe', 'muted-foreground': '#0369a1', accent: '#bae6fd', 'accent-foreground': '#0c4a6e', destructive: '#e11d48', 'destructive-foreground': '#ffffff', border: '#bae6fd', ring: '#0284c7' },
+        dark: { background: '#082032', foreground: '#e0f2fe', card: '#0d2b42', 'card-foreground': '#e0f2fe', primary: '#38bdf8', 'primary-foreground': '#082032', secondary: '#163b57', 'secondary-foreground': '#e0f2fe', muted: '#12334d', 'muted-foreground': '#7dd3fc', accent: '#0369a1', 'accent-foreground': '#ffffff', destructive: '#fb7185', 'destructive-foreground': '#082032', border: '#1e496b', ring: '#38bdf8' }
+      },
+      'caffeine': {
+        name: 'Caffeine',
+        radius: 0.5,
+        shadow: 'subtle',
+        font: "'Plus Jakarta Sans', sans-serif",
+        light: { background: '#fbf7f4', foreground: '#2c1e16', card: '#ffffff', 'card-foreground': '#2c1e16', primary: '#8b4513', 'primary-foreground': '#ffffff', secondary: '#f3e5d8', 'secondary-foreground': '#4a2c18', muted: '#f0e6dc', 'muted-foreground': '#7c5c46', accent: '#e6ccb2', 'accent-foreground': '#2c1e16', destructive: '#c92a2a', 'destructive-foreground': '#ffffff', border: '#e6d5c3', ring: '#8b4513' },
+        dark: { background: '#17110d', foreground: '#f5ebe0', card: '#211813', 'card-foreground': '#f5ebe0', primary: '#d4a373', 'primary-foreground': '#17110d', secondary: '#2d211a', 'secondary-foreground': '#f5ebe0', muted: '#2a1f18', 'muted-foreground': '#b09683', accent: '#3d2c22', 'accent-foreground': '#f5ebe0', destructive: '#e03131', 'destructive-foreground': '#ffffff', border: '#382920', ring: '#d4a373' }
+      },
+      'kodama-grove': {
+        name: 'Kodama Grove',
+        radius: 0.625,
+        shadow: 'subtle',
+        font: "'DM Sans', sans-serif",
+        light: { background: '#f4f7f2', foreground: '#1b2e1e', card: '#ffffff', 'card-foreground': '#1b2e1e', primary: '#2d6a4f', 'primary-foreground': '#ffffff', secondary: '#d8f3dc', 'secondary-foreground': '#1b4332', muted: '#e8efe6', 'muted-foreground': '#52796f', accent: '#b7e4c7', 'accent-foreground': '#1b4332', destructive: '#bc4749', 'destructive-foreground': '#ffffff', border: '#cce3d3', ring: '#2d6a4f' },
+        dark: { background: '#0e1a12', foreground: '#e6f2e8', card: '#142419', 'card-foreground': '#e6f2e8', primary: '#52b788', 'primary-foreground': '#081c15', secondary: '#1b3324', 'secondary-foreground': '#d8f3dc', muted: '#182b1f', 'muted-foreground': '#95d5b2', accent: '#2d6a4f', 'accent-foreground': '#ffffff', destructive: '#e05a5c', 'destructive-foreground': '#ffffff', border: '#24402e', ring: '#52b788' }
+      },
+      'sunset-horizon': {
+        name: 'Sunset Horizon',
+        radius: 0.875,
+        shadow: 'medium',
+        font: "'Plus Jakarta Sans', sans-serif",
+        light: { background: '#fff8f5', foreground: '#2d1410', card: '#ffffff', 'card-foreground': '#2d1410', primary: '#ea580c', 'primary-foreground': '#ffffff', secondary: '#ffedd5', 'secondary-foreground': '#9a3412', muted: '#fef2ee', 'muted-foreground': '#9a5b48', accent: '#fed7aa', 'accent-foreground': '#7c2d12', destructive: '#dc2626', 'destructive-foreground': '#ffffff', border: '#fed7aa', ring: '#ea580c' },
+        dark: { background: '#1c0f0c', foreground: '#fff7ed', card: '#291612', 'card-foreground': '#fff7ed', primary: '#fb923c', 'primary-foreground': '#1c0f0c', secondary: '#3b1f18', 'secondary-foreground': '#ffedd5', muted: '#331b15', 'muted-foreground': '#fdba74', accent: '#7c2d12', 'accent-foreground': '#fff7ed', destructive: '#f87171', 'destructive-foreground': '#1c0f0c', border: '#4a261d', ring: '#fb923c' }
+      },
+      'midnight-bloom': {
+        name: 'Midnight Bloom',
+        radius: 0.75,
+        shadow: 'medium',
+        font: "'Inter', sans-serif",
+        light: { background: '#f8fafc', foreground: '#0f172a', card: '#ffffff', 'card-foreground': '#0f172a', primary: '#4f46e5', 'primary-foreground': '#ffffff', secondary: '#e0e7ff', 'secondary-foreground': '#3730a3', muted: '#f1f5f9', 'muted-foreground': '#64748b', accent: '#c7d2fe', 'accent-foreground': '#312e81', destructive: '#e11d48', 'destructive-foreground': '#ffffff', border: '#e2e8f0', ring: '#4f46e5' },
+        dark: { background: '#070b19', foreground: '#f1f5f9', card: '#0f162e', 'card-foreground': '#f1f5f9', primary: '#818cf8', 'primary-foreground': '#070b19', secondary: '#1e294f', 'secondary-foreground': '#e0e7ff', muted: '#161f3d', 'muted-foreground': '#94a3b8', accent: '#312e81', 'accent-foreground': '#e0e7ff', destructive: '#fb7185', 'destructive-foreground': '#070b19', border: '#243059', ring: '#818cf8' }
+      }
+    };
+
+    const FAQS = [
+      { q: 'What is DevSmith?', a: 'DevSmith is a visual, zero-signup theme editor for shadcn/ui and Tailwind CSS. It lets you customize color tokens, typography, border radius, and shadows with a live component preview and instant code export.' },
+      { q: 'Does DevSmith support Tailwind CSS v4?', a: 'Yes. The Export modal generates native Tailwind v4 @theme inline CSS variables using OKLCH color values, as well as Tailwind v3 HSL variables and raw HEX tokens.' },
+      { q: 'How does the Contrast Audit work?', a: 'DevSmith calculates WCAG 2.1 relative luminance ratios in real time for your background/foreground, primary, secondary, and card pairs, highlighting AA (4.5:1) and AAA (7.0:1) compliance.' },
+      { q: 'Can I use these themes in any React or Next.js project?', a: 'Absolutely. Copy the generated CSS variables into your globals.css or index.css file and every shadcn/ui component automatically picks up your new theme.' }
+    ];
+
+    const COLOR_TOKEN_KEYS = [
+      ['background', 'Background'],
+      ['foreground', 'Foreground'],
+      ['primary', 'Primary'],
+      ['primary-foreground', 'Primary FG'],
+      ['secondary', 'Secondary'],
+      ['secondary-foreground', 'Secondary FG'],
+      ['card', 'Card'],
+      ['muted', 'Muted'],
+      ['accent', 'Accent'],
+      ['destructive', 'Destructive'],
+      ['border', 'Border'],
+      ['ring', 'Ring']
+    ];
+
+    // ==================== STATE ====================
+    const state = {
+      view: 'home',
+      presetKey: 'modern-minimal',
+      editMode: 'light',
+      pvTab: 'dashboard',
+      exportFmt: 'v4',
+      theme: JSON.parse(JSON.stringify(PRESETS['modern-minimal']))
+    };
+
+    // ==================== COLOR UTILITIES ====================
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const num = parseInt(full, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function hexToHslString(hex) {
+      let [r, g, b] = hexToRgb(hex).map(v => v / 255);
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
+    }
+
+    function hexToOklchString(hex) {
+      let [r, g, b] = hexToRgb(hex).map(v => {
+        v /= 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      const l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;
+      const m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b;
+      const s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b;
+      const l_ = Math.cbrt(l), m_ = Math.cbrt(m), s_ = Math.cbrt(s);
+      const L = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_;
+      const a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_;
+      const bk = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_;
+      const C = Math.sqrt(a * a + bk * bk);
+      let H = (Math.atan2(bk, a) * 180) / Math.PI;
+      if (H < 0) H += 360;
+      return `oklch(${L.toFixed(3)} ${C.toFixed(3)} ${C < 0.001 ? 0 : H.toFixed(1)})`;
+    }
+
+    function relativeLuminance(hex) {
+      const [r, g, b] = hexToRgb(hex).map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function contrastRatio(hex1, hex2) {
+      const l1 = relativeLuminance(hex1);
+      const l2 = relativeLuminance(hex2);
+      const lighter = Math.max(l1, l2);
+      const darker = Math.min(l1, l2);
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    function hslToHex(h, s, l) {
+      s /= 100; l /= 100;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+      };
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+
+    // ==================== APPLY TOKENS TO PREVIEW ====================
+    function getShadowValue(kind) {
+      if (kind === 'none') return 'none';
+      if (kind === 'subtle') return '0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)';
+      if (kind === 'medium') return '0 10px 25px -5px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.08)';
+      if (kind === 'brutal') return '4px 4px 0px 0px var(--pv-border)';
+      return 'none';
+    }
+
+    function applyPreviewTokens() {
+      const tokens = state.theme[state.editMode];
+      const targets = [document.getElementById('preview-canvas'), document.getElementById('hero-mini-preview')];
+      targets.forEach(el => {
+        if (!el) return;
+        el.style.setProperty('--pv-bg', tokens.background);
+        el.style.setProperty('--pv-fg', tokens.foreground);
+        el.style.setProperty('--pv-card', tokens.card);
+        el.style.setProperty('--pv-card-fg', tokens['card-foreground']);
+        el.style.setProperty('--pv-primary', tokens.primary);
+        el.style.setProperty('--pv-primary-fg', tokens['primary-foreground']);
+        el.style.setProperty('--pv-secondary', tokens.secondary);
+        el.style.setProperty('--pv-secondary-fg', tokens['secondary-foreground']);
+        el.style.setProperty('--pv-muted', tokens.muted);
+        el.style.setProperty('--pv-muted-fg', tokens['muted-foreground']);
+        el.style.setProperty('--pv-accent', tokens.accent);
+        el.style.setProperty('--pv-accent-fg', tokens['accent-foreground']);
+        el.style.setProperty('--pv-destructive', tokens.destructive);
+        el.style.setProperty('--pv-destructive-fg', tokens['destructive-foreground']);
+        el.style.setProperty('--pv-border', tokens.border);
+        el.style.setProperty('--pv-ring', tokens.ring);
+        el.style.setProperty('--pv-radius', state.theme.radius + 'rem');
+        el.style.setProperty('--pv-shadow', getShadowValue(state.theme.shadow));
+        el.style.setProperty('--pv-font', state.theme.font);
+      });
+      const rLbl = document.getElementById('pv-type-radius');
+      if (rLbl) rLbl.textContent = state.theme.radius + 'rem';
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }, 2400);
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      document.getElementById('view-home').classList.toggle('hidden', viewName !== 'home');
+      document.getElementById('view-editor').classList.toggle('hidden', viewName !== 'editor');
+      document.getElementById('nav-editor-label').textContent = viewName === 'editor' ? 'Back to Home' : 'Open Studio';
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('text-zinc-950', active);
+        btn.classList.toggle('dark:text-white', active);
+        btn.classList.toggle('bg-zinc-100', active);
+        btn.classList.toggle('dark:bg-zinc-900', active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHeroPresetChips() {
+      const container = document.getElementById('hero-preset-chips');
+      const keys = Object.keys(PRESETS).slice(0, 7);
+      container.innerHTML = keys.map(k => {
+        const p = PRESETS[k];
+        const active = state.presetKey === k;
+        return `<button data-hero-preset="${k}" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition ${active ? 'border-indigo-500 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400' : 'border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800'}">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${p.light.primary}"></span>
+          <span>${p.name}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('hero-active-preset-label').textContent = state.theme.name;
+    }
+
+    function renderMarquee() {
+      const track = document.getElementById('preset-marquee');
+      const items = Object.entries(PRESETS).map(([k, p]) => `
+        <button data-pick-preset="${k}" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-medium hover:border-indigo-500 transition shadow-sm">
+          <span class="flex -space-x-1">
+            <span class="w-3 h-3 rounded-full ring-1 ring-white dark:ring-zinc-900" style="background:${p.light.primary}"></span>
+            <span class="w-3 h-3 rounded-full ring-1 ring-white dark:ring-zinc-900" style="background:${p.dark.background}"></span>
+          </span>
+          <span>${p.name}</span>
+        </button>
+      `).join('');
+      track.innerHTML = items + items;
+    }
+
+    function renderPresetsGrid(filter = '') {
+      const grid = document.getElementById('presets-grid');
+      const q = filter.trim().toLowerCase();
+      const entries = Object.entries(PRESETS).filter(([, p]) => p.name.toLowerCase().includes(q));
+      if (!entries.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-zinc-500">No presets match "${filter}".</div>`;
+        return;
+      }
+      grid.innerHTML = entries.map(([k, p]) => `
+        <div class="group rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 hover:border-indigo-500/60 transition shadow-sm flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-sm">${p.name}</h3>
+              <span class="text-[11px] font-mono text-zinc-400">${p.radius}rem</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5 h-8 rounded-lg overflow-hidden border border-zinc-200/70 dark:border-zinc-800">
+              <div style="background:${p.light.background}" title="Light BG"></div>
+              <div style="background:${p.light.primary}" title="Primary"></div>
+              <div style="background:${p.light.secondary}" title="Secondary"></div>
+              <div style="background:${p.dark.primary}" title="Dark Primary"></div>
+              <div style="background:${p.dark.background}" title="Dark BG"></div>
+            </div>
+          </div>
+          <button data-open-preset="${k}" class="w-full py-2 text-xs font-semibold rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-900 hover:text-white dark:hover:bg-white dark:hover:text-zinc-900 transition">
+            Customize in Studio
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderFaqs() {
+      const list = document.getElementById('faq-list');
+      list.innerHTML = FAQS.map((item, idx) => `
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
+          <button data-faq-idx="${idx}" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition">
+            <span>${item.q}</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 shrink-0 text-zinc-400 transition-transform faq-icon"></i>
+          </button>
+          <div class="faq-body hidden px-5 pb-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            ${item.a}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStudioControls() {
+      // Preset select
+      const sel = document.getElementById('studio-preset-select');
+      sel.innerHTML = Object.entries(PRESETS).map(([k, p]) =>
+        `<option value="${k}" ${state.presetKey === k ? 'selected' : ''}>${p.name}</option>`
+      ).join('') + (state.presetKey === 'custom' ? '<option value="custom" selected>Custom Generated</option>' : '');
+
+      // Edit mode toggle buttons
+      const lBtn = document.getElementById('edit-mode-light');
+      const dBtn = document.getElementById('edit-mode-dark');
+      const isLight = state.editMode === 'light';
+      lBtn.className = `px-3 py-1 text-xs font-semibold rounded-md transition ${isLight ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-950 dark:text-white' : 'text-zinc-500'}`;
+      dBtn.className = `px-3 py-1 text-xs font-semibold rounded-md transition ${!isLight ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-950 dark:text-white' : 'text-zinc-500'}`;
+      document.getElementById('editing-mode-badge').textContent = state.editMode;
+
+      // Color controls
+      const tokens = state.theme[state.editMode];
+      const list = document.getElementById('color-controls-list');
+      list.innerHTML = COLOR_TOKEN_KEYS.map(([key, label]) => `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-zinc-700 dark:text-zinc-300 truncate">${label}</span>
+          <div class="flex items-center gap-1.5">
+            <input type="color" data-token="${key}" value="${tokens[key]}" class="w-7 h-7 rounded cursor-pointer border border-zinc-200 dark:border-zinc-700 bg-transparent p-0" />
+            <input type="text" data-token-hex="${key}" value="${tokens[key]}" maxlength="7" class="w-[74px] px-2 py-1 text-[11px] font-mono rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 uppercase" />
+          </div>
+        </div>
+      `).join('');
+
+      // Typography & shape
+      document.getElementById('font-sans-select').value = state.theme.font;
+      document.getElementById('radius-slider').value = state.theme.radius;
+      document.getElementById('radius-value-label').textContent = state.theme.radius + 'rem';
+      document.getElementById('shadow-select').value = state.theme.shadow;
+
+      renderPaletteSwatches();
+      renderContrastAudit();
+    }
+
+    function renderPaletteSwatches() {
+      const tokens = state.theme[state.editMode];
+      const grid = document.getElementById('pv-swatch-grid');
+      grid.innerHTML = COLOR_TOKEN_KEYS.map(([k, label]) => `
+        <div class="pv-card p-3 space-y-2">
+          <div class="h-12 rounded-md border" style="background:${tokens[k]}; border-color: var(--pv-border);"></div>
+          <div>
+            <p class="text-xs font-semibold">${label}</p>
+            <p class="text-[11px] font-mono opacity-70 uppercase">${tokens[k]}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderContrastAudit() {
+      const t = state.theme[state.editMode];
+      const pairs = [
+        ['Background / Foreground', t.background, t.foreground],
+        ['Primary / Primary FG', t.primary, t['primary-foreground']],
+        ['Secondary / Secondary FG', t.secondary, t['secondary-foreground']],
+        ['Card / Card FG', t.card, t['card-foreground']],
+        ['Destructive / Destructive FG', t.destructive, t['destructive-foreground']],
+        ['Muted / Muted FG', t.muted, t['muted-foreground']]
+      ];
+      document.getElementById('contrast-audit-list').innerHTML = pairs.map(([name, bg, fg]) => {
+        const ratio = contrastRatio(bg, fg);
+        const aa = ratio >= 4.5;
+        const aaa = ratio >= 7.0;
+        const badge = aaa ? 'AAA Pass' : aa ? 'AA Pass' : 'Low Contrast';
+        const badgeCls = aaa ? 'bg-emerald-500/15 text-emerald-500' : aa ? 'bg-amber-500/15 text-amber-500' : 'bg-rose-500/15 text-rose-500';
+        return `
+          <div class="pv-card p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg border flex items-center justify-center font-bold text-sm" style="background:${bg}; color:${fg}; border-color: var(--pv-border);">Aa</div>
+              <div>
+                <p class="text-xs font-semibold">${name}</p>
+                <p class="text-[11px] font-mono opacity-70">${ratio.toFixed(2)}:1</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeCls}">${badge}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setPreviewTab(tab) {
+      state.pvTab = tab;
+      ['dashboard', 'components', 'palette', 'contrast'].forEach(t => {
+        document.getElementById(`pv-panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.pv-subtab').forEach(btn => {
+        const active = btn.dataset.pvtab === tab;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('dark:bg-zinc-800', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-zinc-950', active);
+        btn.classList.toggle('dark:text-white', active);
+        btn.classList.toggle('text-zinc-500', !active);
+      });
+    }
+
+    function generateExportCode() {
+      const fmt = state.exportFmt;
+      const l = state.theme.light;
+      const d = state.theme.dark;
+      const keys = Object.keys(l);
+
+      const formatVal = hex => {
+        if (fmt === 'v4') return hexToOklchString(hex);
+        if (fmt === 'v3') return hexToHslString(hex);
+        return hex;
+      };
+
+      let out = `/* Generated by DevSmith — ${state.theme.name} */\n:root {\n  --radius: ${state.theme.radius}rem;\n`;
+      keys.forEach(k => { out += `  --${k}: ${formatVal(l[k])};\n`; });
+      out += `}\n\n.dark {\n`;
+      keys.forEach(k => { out += `  --${k}: ${formatVal(d[k])};\n`; });
+      out += `}\n`;
+
+      if (fmt === 'v4') {
+        out += `\n@theme inline {\n  --font-sans: ${state.theme.font};\n  --radius-lg: var(--radius);\n  --color-background: var(--background);\n  --color-foreground: var(--foreground);\n  --color-primary: var(--primary);\n  --color-primary-foreground: var(--primary-foreground);\n  --color-secondary: var(--secondary);\n  --color-secondary-foreground: var(--secondary-foreground);\n  --color-border: var(--border);\n}`;
+      }
+      return out;
+    }
+
+    function openExportModal() {
+      document.getElementById('export-modal').classList.remove('hidden');
+      document.getElementById('export-modal').classList.add('flex');
+      updateExportModal();
+    }
+
+    function updateExportModal() {
+      document.querySelectorAll('.export-fmt-btn').forEach(btn => {
+        const active = btn.dataset.fmt === state.exportFmt;
+        btn.className = `export-fmt-btn px-3 py-1 text-xs font-semibold rounded-md transition ${active ? 'bg-white dark:bg-zinc-800 shadow-sm text-zinc-950 dark:text-white' : 'text-zinc-500'}`;
+      });
+      document.getElementById('export-code-pre').textContent = generateExportCode();
+    }
+
+    function loadPreset(key) {
+      if (!PRESETS[key]) return;
+      state.presetKey = key;
+      state.theme = JSON.parse(JSON.stringify(PRESETS[key]));
+      applyPreviewTokens();
+      renderHeroPresetChips();
+      renderStudioControls();
+    }
+
+    function synthesizeThemeFromKeyword(promptText) {
+      const q = promptText.toLowerCase();
+      let hue = Math.floor(Math.random() * 360);
+      if (q.includes('ocean') || q.includes('blue') || q.includes('sea')) hue = 205;
+      else if (q.includes('forest') || q.includes('green') || q.includes('nature')) hue = 148;
+      else if (q.includes('sunset') || q.includes('orange') || q.includes('warm')) hue = 22;
+      else if (q.includes('purple') || q.includes('royal') || q.includes('violet')) hue = 268;
+      else if (q.includes('rose') || q.includes('pink') || q.includes('love')) hue = 338;
+      else if (q.includes('cyber') || q.includes('neon')) hue = 315;
+      else if (q.includes('gold') || q.includes('amber')) hue = 42;
+
+      const lightPrimary = hslToHex(hue, 78, 48);
+      const darkPrimary = hslToHex(hue, 82, 65);
+      state.presetKey = 'custom';
+      state.theme = {
+        name: promptText ? `Custom (${promptText.slice(0, 18)})` : 'Custom Random',
+        radius: 0.625,
+        shadow: 'subtle',
+        font: state.theme.font,
+        light: {
+          background: hslToHex(hue, 25, 98),
+          foreground: hslToHex(hue, 35, 10),
+          card: '#ffffff',
+          'card-foreground': hslToHex(hue, 35, 10),
+          primary: lightPrimary,
+          'primary-foreground': '#ffffff',
+          secondary: hslToHex(hue, 30, 92),
+          'secondary-foreground': hslToHex(hue, 40, 18),
+          muted: hslToHex(hue, 20, 94),
+          'muted-foreground': hslToHex(hue, 15, 42),
+          accent: hslToHex(hue, 40, 90),
+          'accent-foreground': hslToHex(hue, 45, 20),
+          destructive: '#e11d48',
+          'destructive-foreground': '#ffffff',
+          border: hslToHex(hue, 22, 86),
+          ring: lightPrimary
+        },
+        dark: {
+          background: hslToHex(hue, 32, 7),
+          foreground: hslToHex(hue, 20, 96),
+          card: hslToHex(hue, 28, 11),
+          'card-foreground': hslToHex(hue, 20, 96),
+          primary: darkPrimary,
+          'primary-foreground': hslToHex(hue, 35, 8),
+          secondary: hslToHex(hue, 25, 18),
+          'secondary-foreground': hslToHex(hue, 20, 94),
+          muted: hslToHex(hue, 22, 16),
+          'muted-foreground': hslToHex(hue, 16, 68),
+          accent: hslToHex(hue, 30, 22),
+          'accent-foreground': hslToHex(hue, 20, 96),
+          destructive: '#fb7185',
+          'destructive-foreground': '#09090b',
+          border: hslToHex(hue, 24, 20),
+          ring: darkPrimary
+        }
+      };
+      applyPreviewTokens();
+      renderHeroPresetChips();
+      renderStudioControls();
+      showToast(`Generated "${state.theme.name}" theme`);
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initial render
+      renderHeroPresetChips();
+      renderMarquee();
+      renderPresetsGrid();
+      renderFaqs();
+      renderStudioControls();
+      setPreviewTab('dashboard');
+      setView('home');
+      applyPreviewTokens();
+      if (window.lucide) window.lucide.createIcons();
+
+      // Site dark/light mode
+      try {
+        if (localStorage.getItem('devsmith_site_dark') === '1') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+
+      document.getElementById('site-theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('devsmith_site_dark', isDark ? '1' : '0'); } catch (e) {}
+      });
+
+      // Top nav & footer view switching
+      document.getElementById('brand-home-btn').addEventListener('click', () => setView('home'));
+      document.getElementById('hero-start-btn').addEventListener('click', () => setView('editor'));
+      document.getElementById('hero-open-in-studio').addEventListener('click', () => setView('editor'));
+      document.getElementById('nav-open-editor-btn').addEventListener('click', () => {
+        setView(state.view === 'editor' ? 'home' : 'editor');
+      });
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => setView(btn.dataset.nav));
+      });
+
+      document.querySelectorAll('[data-scroll]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.view !== 'home') setView('home');
+          setTimeout(() => {
+            const target = document.getElementById(btn.dataset.scroll);
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
+          }, 50);
+        });
+      });
+
+      // Hero quick preset chips
+      document.getElementById('hero-preset-chips').addEventListener('click', e => {
+        const btn = e.target.closest('[data-hero-preset]');
+        if (btn) loadPreset(btn.dataset.heroPreset);
+      });
+
+      document.getElementById('hero-mini-mode-btn').addEventListener('click', () => {
+        state.editMode = state.editMode === 'light' ? 'dark' : 'light';
+        applyPreviewTokens();
+        renderStudioControls();
+      });
+
+      // Marquee & Grid preset selection
+      document.getElementById('preset-marquee').addEventListener('click', e => {
+        const btn = e.target.closest('[data-pick-preset]');
+        if (btn) {
+          loadPreset(btn.dataset.pickPreset);
+          setView('editor');
+        }
+      });
+
+      document.getElementById('presets-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-open-preset]');
+        if (btn) {
+          loadPreset(btn.dataset.openPreset);
+          setView('editor');
+        }
+      });
+
+      document.getElementById('preset-search-input').addEventListener('input', e => {
+        renderPresetsGrid(e.target.value);
+      });
+
+      // FAQ Accordion
+      document.getElementById('faq-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-faq-idx]');
+        if (!btn) return;
+        const body = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+        const hidden = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !hidden);
+        if (icon) icon.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // Studio controls
+      document.getElementById('studio-preset-select').addEventListener('change', e => {
+        if (e.target.value !== 'custom') loadPreset(e.target.value);
+      });
+
+      document.getElementById('edit-mode-light').addEventListener('click', () => {
+        state.editMode = 'light';
+        applyPreviewTokens();
+        renderStudioControls();
+      });
+
+      document.getElementById('edit-mode-dark').addEventListener('click', () => {
+        state.editMode = 'dark';
+        applyPreviewTokens();
+        renderStudioControls();
+      });
+
+      document.getElementById('studio-randomize-btn').addEventListener('click', () => {
+        synthesizeThemeFromKeyword('');
+      });
+
+      document.getElementById('studio-reset-btn').addEventListener('click', () => {
+        loadPreset('modern-minimal');
+        showToast('Reset to Modern Minimal');
+      });
+
+      document.getElementById('ai-generate-btn').addEventListener('click', () => {
+        const val = document.getElementById('ai-prompt-input').value.trim();
+        synthesizeThemeFromKeyword(val || 'ocean');
+      });
+
+      // Color picker & hex input delegation
+      const colorList = document.getElementById('color-controls-list');
+      colorList.addEventListener('input', e => {
+        const token = e.target.dataset.token;
+        const hexToken = e.target.dataset.tokenHex;
+        if (token) {
+          state.theme[state.editMode][token] = e.target.value;
+          const hexInput = colorList.querySelector(`[data-token-hex="${token}"]`);
+          if (hexInput) hexInput.value = e.target.value;
+          applyPreviewTokens();
+          renderPaletteSwatches();
+          renderContrastAudit();
+        } else if (hexToken && /^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+          state.theme[state.editMode][hexToken] = e.target.value;
+          const picker = colorList.querySelector(`[data-token="${hexToken}"]`);
+          if (picker) picker.value = e.target.value;
+          applyPreviewTokens();
+          renderPaletteSwatches();
+          renderContrastAudit();
+        }
+      });
+
+      document.getElementById('font-sans-select').addEventListener('change', e => {
+        state.theme.font = e.target.value;
+        applyPreviewTokens();
+      });
+
+      document.getElementById('radius-slider').addEventListener('input', e => {
+        state.theme.radius = parseFloat(e.target.value);
+        document.getElementById('radius-value-label').textContent = state.theme.radius + 'rem';
+        applyPreviewTokens();
+      });
+
+      document.getElementById('shadow-select').addEventListener('change', e => {
+        state.theme.shadow = e.target.value;
+        applyPreviewTokens();
+      });
+
+      // Preview sub-tabs
+      document.querySelectorAll('.pv-subtab').forEach(btn => {
+        btn.addEventListener('click', () => setPreviewTab(btn.dataset.pvtab));
+      });
+
+      // Demo switch & toast inside preview
+      const demoSwitch = document.getElementById('demo-switch-btn');
+      demoSwitch.addEventListener('click', () => {
+        const on = demoSwitch.getAttribute('aria-checked') === 'true';
+        demoSwitch.setAttribute('aria-checked', String(!on));
+        demoSwitch.classList.toggle('justify-end', !on);
+        demoSwitch.classList.toggle('justify-start', on);
+      });
+
+      document.getElementById('demo-toast-btn').addEventListener('click', () => {
+        showToast('Preview notification triggered!');
+      });
+
+      // Export Modal
+      document.getElementById('nav-export-btn').addEventListener('click', openExportModal);
+      document.getElementById('studio-export-btn').addEventListener('click', openExportModal);
+      document.getElementById('close-export-modal').addEventListener('click', () => {
+        document.getElementById('export-modal').classList.add('hidden');
+        document.getElementById('export-modal').classList.remove('flex');
+      });
+      document.getElementById('export-modal').addEventListener('click', e => {
+        if (e.target.id === 'export-modal') {
+          document.getElementById('export-modal').classList.add('hidden');
+          document.getElementById('export-modal').classList.remove('flex');
+        }
+      });
+
+      document.querySelectorAll('.export-fmt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.exportFmt = btn.dataset.fmt;
+          updateExportModal();
+        });
+      });
+
+      document.getElementById('copy-css-btn').addEventListener('click', () => {
+        const text = generateExportCode();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Theme CSS copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Theme CSS copied!'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('download-css-btn').addEventListener('click', () => {
+        const blob = new Blob([generateExportCode()], { type: 'text/css' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `devsmith-${state.presetKey}.css`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded CSS file!');
+      });
+    });
+  </script>
+</body>
+</html>
